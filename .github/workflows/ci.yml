@@ -1,0 +1,56 @@
+name: MacRemote CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  protocol-and-https:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m unittest discover -s tests -v
+      - run: python -m compileall -q macremote
+      - run: node --check web/app.js && node --check web/sw.js
+      - run: bash -n scripts/build-macos.sh
+
+  tablet-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: PYTHONPATH=. python tests/browser_smoke.py
+
+  macos-native-build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -v
+      - run: bash scripts/build-macos.sh
+      - name: Cross-compile Swift for Intel and Apple Silicon
+        run: |
+          mkdir -p /tmp/macremote-native
+          for arch in x86_64 arm64; do
+            xcrun swiftc -swift-version 5 -O -parse-as-library -target "${arch}-apple-macos13.0" native/MacRemoteAgent.swift -o "/tmp/macremote-native/agent-${arch}"
+            file "/tmp/macremote-native/agent-${arch}"
+          done
