@@ -1,0 +1,15 @@
+/dist/
+/certs/
+/certs-*/
+/.local/
+.DS_Store
+*.pem
+*.key
+*.p12
+*.mobileconfig
+*.test
+*.crt
+*.cer
+__pycache__/
+*.py[cod]
+.venv/
