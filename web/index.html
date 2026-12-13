@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Kişisel MacBook'unuzu güvenli biçimde tabletinizden kontrol edin.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="stylesheet" href="/style.css">
+<title>MacRemote</title>
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header class="header">
+  <div class="brand"><img src="/icons/icon-192.png" alt="" width="42" height="42"><div><strong>MacRemote</strong><small>KİŞİSEL UZAK MASAÜSTÜ</small></div></div>
+  <div class="status-pill" id="topStatus"><span class="light"></span><span id="statusText">Bağlantı yok</span></div>
+</header>
+<main>
+<section id="pairView" class="pair-layout">
+  <div class="intro">
+    <div class="eyebrow"><span class="micro-dot"></span> YALNIZCA SİZE AİT BAĞLANTI</div>
+    <h1>Mac'iniz.<br><span>Her yerden.</span></h1>
+    <p>Tabletinizi taşınabilir bir MacBook çalışma alanına dönüştürün. Kendi cihazınız, kendi ağınız ve kontrol tamamen sizde.</p>
+    <div class="connection-diagram" aria-hidden="true">
+      <div class="device tablet"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="12" y="5" width="40" height="54" rx="6"/><rect x="16" y="10" width="32" height="42" rx="2"/><circle cx="32" cy="55" r="1.5"/></svg><span>Tablet</span></div>
+      <div class="link-line"><span class="lock">✓</span><small>HTTPS</small></div>
+      <div class="device laptop"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="46" height="35" rx="4"/><path d="M5 48h54l-5 7H10z"/><path d="M13 13h38v27H13z"/></svg><span>MacBook</span></div>
+    </div>
+    <div class="features"><span>● Tek kullanımlık kod</span><span>● Şifreli aktarım</span><span>● Açık kaynak</span></div>
+  </div>
+  <div class="pair-card">
+    <div class="label">01 / EŞLEŞTİRME</div>
+    <h2>MacBook'a bağlan</h2>
+    <p>MacRemote sunucusunu MacBook'unuzda açın ve terminaldeki eşleştirme kodunu girin.</p>
+    <form id="pairForm">
+      <label for="pairCode">Eşleştirme kodu</label>
+      <div class="field"><input id="pairCode" name="code" type="password" placeholder="24 karakterli kod" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="64"><button type="button" class="subtle" id="showCode" aria-label="Kodu göster">Göster</button></div>
+      <button type="submit" class="primary" id="pairButton">Güvenli bağlan <span aria-hidden="true">→</span></button>
+    </form>
+    <p id="pairError" class="message error" role="alert" hidden></p>
+    <div class="divider"></div>
+    <div class="tip"><span class="tip-icon">i</span><div><strong>İlk bağlantı mı?</strong><p>MacBook'ta ekran kaydı ve erişilebilirlik izinlerini açın. Tabletinizde kendi sunucu sertifikanızın güvenilir olduğundan emin olun. Sertifika uyarısını atlamayın.</p></div></div>
+    <div class="tip"><span class="tip-icon">↗</span><div><strong>Ana ekrana ekleyin</strong><p>iPad'de Safari paylaş menüsünden, Android'de tarayıcı menüsünden MacRemote'u ana ekrana ekleyin.</p></div></div>
+  </div>
+</section>
+<section id="remoteView" class="remote-layout" hidden>
+  <div class="workspace-head">
+    <div><div class="eyebrow"><span class="micro-dot"></span> UZAK ÇALIŞMA ALANI</div><h2>MacBook <span class="connected" id="connectionBadge">● Hazırlanıyor</span></h2></div>
+    <div class="workspace-actions"><button class="secondary" id="fullscreenBtn" type="button" aria-label="Tam ekran">⛶ <span>Tam ekran</span></button><button class="danger" id="logoutBtn" type="button">Bağlantıyı kes</button></div>
+  </div>
+  <div id="demoNotice" class="notice" hidden>Demo modu: Bu görüntü örnektir. Gerçek MacBook kontrol edilmez.</div>
+  <div id="screenCard" class="screen-card">
+    <div class="screen-top"><span class="screen-label"><span class="traffic"><i></i><i></i><i></i></span> Ana ekran</span><span id="frameStatus">Görüntü bekleniyor</span><button id="exitFullscreen" type="button" class="secondary" hidden>Tam ekrandan çık</button></div>
+    <div class="screen-area" id="screenArea">
+      <div id="screenPlaceholder" class="placeholder"><span class="spinner"></span><strong>Ekran bekleniyor</strong><small>MacBook'un açık olduğundan ve izinlerin verildiğinden emin olun.</small></div>
+      <img id="screen" alt="MacBook canlı ekranı" draggable="false" hidden tabindex="0" aria-label="MacBook ekranı; dokunmatik veya fiziksel fare ile kontrol edin">
+      <div id="pointerHint" hidden></div>
+    </div>
+    <div class="screen-bottom"><div><span class="micro-dot"></span><span id="frameMeta">—</span></div><span>Görüntü yalnızca bu oturumda aktarılır</span></div>
+  </div>
+  <div class="control-grid">
+    <div class="panel mode-panel"><div class="label">GİRİŞ MODU</div><div class="segments"><button id="directMode" aria-pressed="true" type="button">Dokunmatik</button><button id="trackpadMode" aria-pressed="false" type="button">Trackpad</button></div><p id="modeHint">Konuma dokunarak tıklayın; sürüklemek için parmağınızı hareket ettirin. İki parmakla kaydırın.</p></div>
+    <div class="panel"><div class="label">HIZLI KONTROLLER</div><div class="quick-actions"><button id="keyboardBtn" type="button">⌨ Klavye</button><button id="leftClick" type="button">Sol tık</button><button id="rightClick" type="button">Sağ tık</button><button id="releaseBtn" type="button">Bırak</button></div><p>Trackpad modunda konumu hareket ettirip sol/sağ tıklayabilirsiniz.</p></div>
+    <div class="panel shortcut-panel"><div class="label">KISAYOLLAR</div><div class="quick-actions"><button data-shortcut="copy" type="button">⌘ C</button><button data-shortcut="paste" type="button">⌘ V</button><button data-shortcut="switch" type="button">⌘ Tab</button><button data-shortcut="escape" type="button">Esc</button><button data-shortcut="enter" type="button">↵</button><button data-shortcut="delete" type="button">⌫</button></div><p>Kısayollar Mac'inize iletilir. Pano içeriği Mac üzerinde kalır.</p></div>
+  </div>
+  <div class="notice" id="remoteMessage" role="status" hidden></div>
+</section>
+</main>
+<footer><span>MacRemote <b>v0.1.0</b></span><span>Özel bağlantı · Sunucuyu durdurmak için Mac'te Ctrl+C</span></footer>
+<div id="keyboardOverlay" class="overlay" hidden>
+  <section class="keyboard-sheet" role="dialog" aria-modal="true" aria-labelledby="keyboardTitle">
+    <div class="sheet-head"><div><span class="label">UZAK GİRİŞ</span><h2 id="keyboardTitle">Klavye</h2></div><button id="closeKeyboard" type="button" class="secondary">Kapat</button></div>
+    <p>Metni yazın ve Mac'teki etkin alana gönderin. Metin bu uygulamada kaydedilmez.</p>
+    <label for="textInput">Gönderilecek metin</label>
+    <textarea id="textInput" rows="3" maxlength="256" placeholder="Buraya yazın…" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea>
+    <p id="keyboardError" class="message error" role="alert" hidden></p>
+    <button id="sendText" class="primary" type="button">Mac'e gönder <span aria-hidden="true">→</span></button>
+    <div class="quick-actions"><button data-shortcut="escape" type="button">Esc</button><button data-shortcut="tab" type="button">Tab</button><button data-shortcut="enter" type="button">Enter</button><button data-shortcut="delete" type="button">⌫</button><button data-shortcut="up" type="button">↑</button><button data-shortcut="down" type="button">↓</button><button data-shortcut="left" type="button">←</button><button data-shortcut="right" type="button">→</button></div>
+  </section>
+</div>
+</body>
+</html>
